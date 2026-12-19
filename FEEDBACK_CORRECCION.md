@@ -68,3 +68,54 @@ Notas en escala 0-100. Los "GitHub issues" son los tickets de la pestaña Issues
 ### Pendientes de entrega
 - Taller de refinamiento: no figura en el repo.
 - Presentación: pendiente de entrega.
+
+## Segunda ronda de corrección: proyecto corregido (2026-12-17)
+
+### Nota: 67,9 / 100, que aporta 33,95 de los 50 puntos del proyecto
+
+Aplicaron el feedback de Integration, ADR y Seguridad, pero no el de E2E, Postman, Performance, Pipeline ni Informe, y no hicieron Pact.
+
+Verificado sobre `origin/main` (`2be3116`):
+
+- Lint: `main` no tiene configuración de ESLint; con la de `agregar-ci` siguen los 4 errores.
+- `tsc`: el client compila; el server tiene 1 error en `taskflow.spec.ts:81` (`createTask` sin `assigneeEmail`).
+- `npm test`: 127/127, igual con `TZ=UTC` y con `TZ=America/Montevideo`.
+- `npm run test:coverage`: 92,74 % líneas y 74,27 % ramas, con `coverageThreshold` 70/40.
+- E2E Playwright: 13/13 con UTC y con UTC-3; son los mismos 13 tests de la primera ronda, sin casos de US-16.
+- `CODE_SMELLS.md`: los refactors S1 a S3 tienen tests de caracterización, pero los 6 hashes citados no existen en el repo (los commits reales son `b45a912`, `915f8ab`, `3de74f1`, `e6b3833`, `825ae1e` y `9a059fb`).
+- CVSS 6,5, 5,3 y 8,1: correctos al recalcularlos.
+- ZAP: al volver a correrlo da 7 URL, 3 medias, 4 bajas, 2 informativas y 60 PASS, como documentan; el HTML y el JSON no están en el repo.
+- k6: con la seed chica, p95 de 10,53 ms; con la grande y 20 VUs, 4 s. Se confirma que no cumple 500 ms; el script sigue con `p(95)<1000`.
+- Matriz de trazabilidad: 124 criterios, todos en NOT RUN.
+- GitHub: no hay ningún issue; los PR #6 (CI) y #10 siguen abiertos; los 6 runs de Actions son de `agregar-ci` y fallan; `main` no tiene workflow.
+- Corrigieron tres bugs de la app con tests de regresión: inyección SQL (`e6b3833`), SEC-03 (`a7b30c4`) y proyecto con nombre vacío (`f9080b9`): +3 puntos extra.
+
+| Componente | Ronda 1 | Ahora |
+|---|---|---|
+| Integration + cobertura + refactor | 45 | 95 |
+| Postman + Supertest | 70 | 75 |
+| ADR | 42 | 88 |
+| E2E + bugs | 13 | 15 |
+| Performance | 73 | 73 |
+| Seguridad + accesibilidad | 60 | 92 |
+| Pipeline | 97 | 97 |
+| Informe de una página | 80 | 80 |
+| Pact (Rúbrica C) | — | 0 |
+| Extra (bugs corregidos con tests de regresión) | — | +3 |
+| **Total** | **60 / 100** (sin Pact, que todavía no se pedía) | **67,9 / 100** |
+
+### Por qué no llega a 100
+
+- **Integration:** los hashes de `CODE_SMELLS.md` no existen en el repo, y el documento sigue diciendo que S6 (SEC-03) está sin corregir.
+- **Postman + Supertest:** los hallazgos de los PR #1 y #2 siguen sin ser GitHub issues y sin entorno, reproducibilidad ni severidad.
+- **ADR:** `LoginPage`, `openTask()` y `addComment()` no los usa ningún test, el test de comentarios sigue con `getByTestId` sueltos y `taskflow.spec.ts` no compila con `tsc`.
+- **E2E:** siguen los mismos 13 tests (ninguno de US-16 y uno por historia) y no hay ningún bug reportado como GitHub issue.
+- **Performance:** el reporte no cambió: la hipótesis sigue siendo genérica (el N+1 solo está en `CODE_SMELLS.md`), el issue no está en GitHub y el script usa `p(95)<1000`.
+- **Seguridad:** el HTML y el JSON de ZAP no están en el repo, los hallazgos de ZAP no se cruzan con los manuales y `CVSS.md` da SEC-03 como pendiente aunque ya está corregido.
+- **Pipeline:** el PR #6 sigue sin mergear, con los 4 errores de lint y sin job de E2E.
+- **Informe:** no cambió (sigue en `agregar-ci`, con las métricas en viñetas y la cobertura de un solo archivo), y la matriz de trazabilidad no tiene ningún resultado de ejecución.
+- **Pact:** no existe en ninguna rama.
+
+### Cómo se calcula la nota
+
+(95 × 10,6 + 75 × 5,3 + 88 × 5,3 + 15 × 10,6 + 73 × 5,3 + 92 × 5,3 + 97 × 10,6 + 80 × 12,8 + 0 × 10,6) ÷ 76,4 = 64,9, más 3 de extra = **67,9**; aporte: 67,9 × 50 ÷ 100 = **33,95**.
